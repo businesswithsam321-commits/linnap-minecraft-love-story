@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>For Linnap — Our Little Minecraft World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pixelify+Sans:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D Minecraft Christmas Couple Background (Section 1) -->
+  <div id="scene-wrap" aria-hidden="true">
+    <canvas id="c"></canvas>
+    <div id="vignette"></div>
+  </div>
+
+  <!-- 1. Section 1: The Question -->
+  <main id="section-1">
+    <h1 id="question-heading" class="mc-heading" aria-live="polite">Do you love me?</h1>
+    <button id="btn-yes" class="mc-btn" type="button">Yes</button>
+    <button id="btn-no" class="mc-btn" type="button">No</button>
+  </main>
+
+  <!-- Interactive 2D Snow Overlay (Section 1) -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Main World Flow: Continuous Minecraft Winter Night -->
+  <div id="main-flow" aria-hidden="true">
+    <!-- Fixed Continuous Winter Night Sky (Stars, Moon, Spruce Silhouettes, Snowy Ground) -->
+    <div id="night-backdrop" aria-hidden="true">
+      <canvas id="night-sky-canvas"></canvas>
+      <div class="night-spruce-horizon"></div>
+      <div class="night-snow-ground"></div>
+    </div>
+
+    <!-- 1. Hero Section -->
+    <section id="hero" aria-label="Winter Cherry Blossom Hero">
+      <img id="hero-bg-img" src="love-website/images/hero-cherry-bg.jpg" alt="Two Minecraft characters sitting face to face beneath a glowing cherry blossom tree">
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-grid">
+        <div class="hero-player">
+          <div class="vinyl-wrap">
+            <div class="vinyl-glow" aria-hidden="true"></div>
+            <div class="vinyl-disc" id="vinyl-disc">
+              <div class="vinyl-grooves" aria-hidden="true"></div>
+              <div class="vinyl-label">
+                <span class="vinyl-heart" aria-hidden="true">❤️</span>
+              </div>
+              <div class="vinyl-spindle" aria-hidden="true"></div>
+            </div>
+          </div>
+          <button id="audio-toggle" class="audio-btn" type="button" aria-pressed="false">Play</button>
+          <p class="audio-title">For My Linnap</p>
+          <p class="audio-status" id="audio-status" role="status" aria-live="polite"></p>
+          <audio id="hero-audio" loop preload="metadata" src="love-website/audio/song.mp3"></audio>
+        </div>
+
+        <div class="hero-right-col">
+          <div class="hero-lyrics-stage" id="hero-lyrics-stage" aria-live="polite" aria-hidden="true">
+            <div class="lyrics-petals" id="lyrics-petals" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="lyrics-viewport" id="lyrics-viewport"></div>
+          </div>
+
+          <div class="hero-copy" id="hero-copy">
+            <p class="hero-eyebrow">A LITTLE WINTER STORY · EST. 03.10.2026</p>
+            <h2 class="hero-heading">We were miles apart, but somehow, I still found you.</h2>
+          </div>
+        </div>
+
+        <div class="hero-dedication-group">
+          <p class="hero-sub">To my favourite person, Linnap. ❤️</p>
+          <button id="enter-world-btn" class="mc-sign-btn hero-enter-btn" type="button">Enter Our Little World ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true">
+      <div id="days-since-badge" class="days-badge"></div>
+    </div>
+
+    <!-- 2. Bookshelf Library (Restored & Upgraded) -->
+    <section id="library" class="winter-section" aria-label="Minecraft Library of Letters">
+      <div class="library-room-header">
+        <p class="pixel-tag">OUR COSY WOODEN LIBRARY</p>
+        <h2 class="section-title">Letters on the Shelf</h2>
+      </div>
+
+      <div id="bookcase-stage">
+        <div class="library-lantern library-lantern--left" aria-hidden="true"></div>
+        <div class="library-lantern library-lantern--right" aria-hidden="true"></div>
+        <img id="bookcase-img" src="love-website/library.png" alt="Minecraft wooden bookcase with six glowing books and a red character sitting on top">
+        <div id="library-missing" class="missing-placeholder" role="status">
+          Missing file: love-website/library.png
+        </div>
+        <canvas id="library-fx" aria-hidden="true"></canvas>
+        <button class="book-hotspot" type="button" data-letter="1" aria-label="Open letter 1" style="left: 22.6%; top: 60.9%; --pulse-delay: 0s;"></button>
+        <button class="book-hotspot" type="button" data-letter="2" aria-label="Open letter 2" style="left: 53.3%; top: 60.7%; --pulse-delay: 0.45s;"></button>
+        <button class="book-hotspot" type="button" data-letter="3" aria-label="Open letter 3" style="left: 74.8%; top: 60.9%; --pulse-delay: 0.9s;"></button>
+        <button class="book-hotspot" type="button" data-letter="4" aria-label="Open letter 4" style="left: 31.5%; top: 74.6%; --pulse-delay: 1.3s;"></button>
+        <button class="book-hotspot" type="button" data-letter="5" aria-label="Open letter 5" style="left: 44.4%; top: 74.5%; --pulse-delay: 1.75s;"></button>
+        <button class="book-hotspot" type="button" data-letter="6" aria-label="Open letter 6" style="left: 66.1%; top: 74.5%; --pulse-delay: 2.15s;"></button>
+      </div>
+      <div class="mc-sign library-hint">Tap a glowing book</div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 3. Iron Golem with a Rose (Two Golems Walk In & Meet) -->
+    <section id="golem-garden" class="winter-section" aria-label="The Iron Golem's Rose">
+      <canvas id="golem-petals" aria-hidden="true"></canvas>
+
+      <div class="golem-ui">
+        <div class="mc-sign" id="golem-cue">Someone saved a flower for you...</div>
+        <div class="golem-pair" id="golem-pair" role="button" tabindex="0" aria-label="Tap the golems' roses">
+          <div class="lantern-spotlight" aria-hidden="true"></div>
+          <img class="golem-side golem-side--left" id="golem-left-img" src="love-website/images/golem-left.png" alt="Left Minecraft Iron Golem" loading="lazy">
+          <div class="golem-meet-heart" id="golem-meet-heart" aria-hidden="true">❤️</div>
+          <img class="golem-side golem-side--right" id="golem-right-img" src="love-website/images/golem-right.png" alt="Right Minecraft Iron Golem" loading="lazy">
+        </div>
+
+        <div class="golem-message-card" id="golem-message" aria-live="polite">
+          <p class="golem-quote" id="golem-typed-quote"></p>
+          <p class="golem-sub">A little rose from me to you, Linnap. ❤️</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 4. Mine a Memory -->
+    <section id="mine-memory" class="winter-section" aria-label="Mine a Memory">
+      <div class="mine-header">
+        <p class="pixel-tag">SNOWY MEADOW OUTPOST</p>
+        <h2 class="section-title">Mine a Memory</h2>
+        <div class="mc-sign">Pick a block. There's a memory hidden inside.</div>
+      </div>
+
+      <div class="ore-stage">
+        <button class="ore-block" type="button" data-ore="diamond" aria-label="Mine Diamond Ore for our first memories">
+          <div class="ore-cube">
+            <canvas class="ore-canvas" width="96" height="96"></canvas>
+            <div class="ore-cracks" aria-hidden="true"></div>
+          </div>
+          <span class="ore-name">Diamond Ore</span>
+          <span class="ore-desc">Our first memories</span>
+        </button>
+
+        <button class="ore-block" type="button" data-ore="gold" aria-label="Mine Gold Ore for the little moments">
+          <div class="ore-cube">
+            <canvas class="ore-canvas" width="96" height="96"></canvas>
+            <div class="ore-cracks" aria-hidden="true"></div>
+          </div>
+          <span class="ore-name">Gold Ore</span>
+          <span class="ore-desc">The little moments</span>
+        </button>
+
+        <button class="ore-block" type="button" data-ore="redstone" aria-label="Mine Redstone Ore for everything that makes us special">
+          <div class="ore-cube">
+            <canvas class="ore-canvas" width="96" height="96"></canvas>
+            <div class="ore-cracks" aria-hidden="true"></div>
+          </div>
+          <span class="ore-name">Redstone Ore</span>
+          <span class="ore-desc">Everything that makes us special</span>
+        </button>
+      </div>
+
+      <div class="mine-reveal" id="mine-reveal" aria-live="polite" hidden>
+        <div class="mine-drop-badge" id="mine-drop-badge"></div>
+        <div class="mine-card">
+          <div class="mine-card-frame">
+            <img id="mine-card-img" src="" alt="" loading="lazy">
+          </div>
+          <div class="mine-card-text">
+            <p class="pixel-tag" id="mine-card-tag"></p>
+            <h3 id="mine-card-title"></h3>
+            <p id="mine-card-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 5. Three Lectern Scenes (Restored & Upgraded with Distinct Biomes) -->
+    <section id="lecterns" class="winter-section" aria-label="Memory lecterns">
+      <div class="lectern-row lectern-row--right lectern-biome--spruce" data-lectern-row="0">
+        <div class="lectern-hint-col">
+          <p class="pixel-tag">MOMENT 01 · SNOWY SPRUCE CLEARING</p>
+          <h3 class="lectern-heading">Winter Nights Together</h3>
+          <div class="lectern-polaroids" data-polaroid-set="0"></div>
+          <div class="mc-sign lectern-hint">Tap the book</div>
+        </div>
+        <div class="lectern-stage">
+          <button class="lectern-btn" type="button" data-lectern="0" aria-label="Open Winter memories lectern">
+            <img src="love-website/images/lectern/purple-right.png" alt="Purple character at wooden lectern" loading="lazy">
+            <span class="lectern-book-glow" aria-hidden="true"></span>
+            <span class="lectern-particles" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lectern-row lectern-row--left lectern-biome--cherry" data-lectern-row="1">
+        <div class="lectern-stage">
+          <button class="lectern-btn" type="button" data-lectern="1" aria-label="Open Hub memories lectern">
+            <img src="love-website/images/lectern/black-left.png" alt="Black-hoodie character at wooden lectern" loading="lazy">
+            <span class="lectern-book-glow" aria-hidden="true"></span>
+            <span class="lectern-particles" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="lectern-hint-col">
+          <p class="pixel-tag">MOMENT 02 · CHERRY BLOSSOM GARDEN</p>
+          <h3 class="lectern-heading">Our Favourite Hub</h3>
+          <div class="lectern-polaroids" data-polaroid-set="1"></div>
+          <div class="mc-sign lectern-hint">Tap the book</div>
+        </div>
+      </div>
+
+      <div class="lectern-row lectern-row--right lectern-biome--sunset" data-lectern-row="2">
+        <div class="lectern-hint-col">
+          <p class="pixel-tag">MOMENT 03 · SUNSET FLOWER MEADOW</p>
+          <h3 class="lectern-heading">Every Adventure Ahead</h3>
+          <div class="lectern-polaroids" data-polaroid-set="2"></div>
+          <div class="mc-sign lectern-hint">Tap the book</div>
+        </div>
+        <div class="lectern-stage">
+          <button class="lectern-btn" type="button" data-lectern="2" aria-label="Open Adventure memories lectern">
+            <img src="love-website/images/lectern/girl-right.png" alt="Girl character at wooden lectern" loading="lazy">
+            <span class="lectern-book-glow" aria-hidden="true"></span>
+            <span class="lectern-particles" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 6. Our Memories: Curved Lens Gallery (Scroll + Drag + Wheel Fixed!) -->
+    <section id="gallery" aria-label="Our Memories gallery">
+      <div class="gallery-header">
+        <p class="pixel-tag">OUR FLOWER FIELD &amp; PAINTING WALL</p>
+        <h2 class="gallery-label">Our Memories</h2>
+        <p class="gallery-sub">Scroll, drag, or swipe through our screenshots</p>
+      </div>
+
+      <canvas id="gallery-canvas" aria-label="Curved memory carousel"></canvas>
+      <div id="gallery-scroller" aria-label="Scroll memories horizontally">
+        <div id="gallery-snap-track"></div>
+      </div>
+      <div id="gallery-fallback" aria-label="Memory photo">
+        <img id="gallery-fallback-img" src="love-website/images/gallery/winter-1-pumpkins.webp" alt="Memory photo" loading="lazy">
+      </div>
+
+      <div class="gallery-hud">
+        <button id="gallery-prev" class="gallery-nav-btn" type="button" aria-label="Previous photo">&#9664;</button>
+        <div class="gallery-progress-wrap">
+          <span id="gallery-counter">01 / 17</span>
+          <div class="gallery-progress-track" aria-hidden="true">
+            <div id="gallery-progress-fill"></div>
+          </div>
+        </div>
+        <button id="gallery-next" class="gallery-nav-btn" type="button" aria-label="Next photo">&#9654;</button>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 6B. Us, Outside the Blocks (Real-World Polaroid Stack + Gift Box) -->
+    <section id="real-world" class="winter-section" aria-label="Us, Outside the Blocks">
+      <div class="real-header">
+        <p class="pixel-tag">PLAYER 1 &amp; PLAYER 2 · IRL</p>
+        <h2 class="section-title">Us, Outside the Blocks</h2>
+        <p class="real-subtitle">Same two players, real world.</p>
+      </div>
+
+      <div class="real-layout">
+        <div class="real-photos-col">
+          <div class="polaroid-stack-stage">
+            <div class="polaroid-stack" id="polaroid-stack" aria-label="Swipe or tap polaroid stack"></div>
+          </div>
+          <div class="real-controls">
+            <button id="polaroid-shuffle" class="mc-sign-btn" type="button">Shuffle</button>
+            <p class="real-hint" id="polaroid-counter">1 / 9 · Tap or swipe card</p>
+          </div>
+        </div>
+
+        <div class="gift-box-col">
+          <p class="mc-sign gift-above-label">One more thing for you</p>
+          <div class="ft-gift-reveal" id="skin-gift-reveal" data-trigger="click">
+            <span class="gr-spill" aria-hidden="true"></span>
+            <button type="button" class="gr-button" id="gift-open-btn" aria-expanded="false" aria-controls="gift-reveal-content" aria-label="Open gift box">
+              <span class="gr-groundglow"></span>
+              <span class="gr-shadow"></span>
+              <span class="gr-box">
+                <span class="gr-camera">
+                  <span class="gr-sinker">
+                    <span class="gr-wiggle">
+                      <span class="gr-body">
+                        <span class="gr-wall gr-wall--back"><span class="gr-face gr-face--out"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span><span class="gr-face gr-face--in"><span class="gr-shade"></span><span class="gr-inlight"></span></span></span>
+                        <span class="gr-wall gr-wall--left"><span class="gr-face gr-face--out"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span><span class="gr-face gr-face--in"><span class="gr-shade"></span><span class="gr-inlight"></span></span></span>
+                        <span class="gr-face gr-floor"><span class="gr-inlight"></span></span>
+                        <span class="gr-wall gr-wall--right"><span class="gr-face gr-face--out"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span><span class="gr-face gr-face--in"><span class="gr-shade"></span><span class="gr-inlight"></span></span></span>
+                        <span class="gr-wall gr-wall--front"><span class="gr-face gr-face--out"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span><span class="gr-face gr-face--in"><span class="gr-shade"></span><span class="gr-inlight"></span></span></span>
+                      </span>
+                      <span class="gr-lid-hint">
+                        <span class="gr-lid-lift">
+                          <span class="gr-lid">
+                            <span class="gr-face gr-lid-under"></span>
+                            <span class="gr-face gr-face--out gr-lid-side gr-lid-side--back"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span>
+                            <span class="gr-face gr-face--out gr-lid-side gr-lid-side--left"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span>
+                            <span class="gr-face gr-face--out gr-lid-side gr-lid-side--right"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span>
+                            <span class="gr-face gr-face--out gr-lid-side gr-lid-side--front"><span class="gr-band gr-band--v"></span><span class="gr-shade"></span><span class="gr-sheen"></span></span>
+                            <span class="gr-face gr-face--out gr-lid-top">
+                              <span class="gr-band gr-band--n"></span>
+                              <span class="gr-band gr-band--s"></span>
+                              <span class="gr-band gr-band--w"></span>
+                              <span class="gr-band gr-band--e"></span>
+                              <span class="gr-sheen"></span>
+                            </span>
+                          </span>
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+              <span class="gr-bow">
+                <span class="gr-bow-wiggle">
+                  <span class="gr-bow-hint">
+                    <span class="gr-bow-shadow"></span>
+                    <span class="gr-tail gr-tail--l"></span>
+                    <span class="gr-tail gr-tail--r"></span>
+                    <span class="gr-loop gr-loop--l"></span>
+                    <span class="gr-loop gr-loop--r"></span>
+                    <span class="gr-knot"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+            <span class="gr-burst" aria-hidden="true">
+              <span class="gr-column"></span>
+              <span class="gr-bloom"></span>
+              <span class="gr-flash"></span>
+              <span class="gr-motes">
+                <span class="gr-mote"></span><span class="gr-mote"></span><span class="gr-mote"></span><span class="gr-mote"></span>
+                <span class="gr-mote"></span><span class="gr-mote"></span><span class="gr-mote"></span><span class="gr-mote"></span>
+              </span>
+            </span>
+            <div class="gr-emerge">
+              <div id="gift-reveal-content" class="gr-content" aria-hidden="true" inert>
+                <div class="skin-gift-card">
+                  <img id="skin-gift-img" src="love-website/images/skin.png" alt="Minecraft player two skin" loading="lazy">
+                  <p class="skin-gift-text">A little gift for my player two ❤️</p>
+                  <a id="skin-download-btn" class="mc-sign-btn skin-download-btn" href="love-website/images/skin.png" download="skin.png">Download</a>
+                  <p id="skin-ios-hint" class="skin-ios-hint" hidden>or press and hold to save</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="real-hint" id="gift-below-label">Tap to open</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 7. Romantic Quiz (Minecraft Enchanting Inventory) -->
+    <section id="quiz" class="winter-section" aria-label="Our Little Love Quiz">
+      <div class="enchant-glyphs" aria-hidden="true">
+        <span>ᔑ</span><span>ʖ</span><span>ᓵ</span><span>↸</span><span>ᒷ</span>
+        <span>⎓</span><span>⊣</span><span>⍑</span><span>ᛁ</span><span>⋮</span>
+      </div>
+
+      <div class="quiz-header">
+        <p class="pixel-tag">MINECRAFT ENCHANTING TABLE</p>
+        <h2 class="section-title">Our Little Quiz</h2>
+        <p class="quiz-intro">Choose an enchanted slot for each question ✨</p>
+      </div>
+
+      <div class="quiz-inv-panel" id="enchant-table">
+        <div id="quiz-play-view" class="enchant-play-view">
+          <div class="enchant-topbar">
+            <span class="quiz-inv-title">Enchant</span>
+            <span id="quiz-progress-text" class="enchant-progress-text">Question 1 / 6</span>
+          </div>
+
+          <div id="enchant-stage" class="enchant-stage">
+            <div class="quiz-question-inset">
+              <h3 id="quiz-question-text" class="enchant-question"></h3>
+            </div>
+            <div id="quiz-options" class="enchant-slots" role="group" aria-label="Answer choices"></div>
+          </div>
+
+          <div class="enchant-nav">
+            <p id="quiz-error" class="quiz-error" role="status" aria-live="polite"></p>
+            <button id="quiz-next-btn" class="mc-sign-btn quiz-inv-btn" type="button" disabled>Continue →</button>
+          </div>
+
+          <div class="xp-bar-wrap" id="quiz-xp-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="0 of 6 questions answered">
+            <div class="xp-level-num" id="quiz-xp-level">0</div>
+            <div class="xp-bar-track" id="quiz-xp-track"></div>
+          </div>
+        </div>
+
+        <div id="quiz-results" class="quiz-results" hidden>
+          <div id="quiz-score-banner" class="quiz-score-banner"></div>
+          <div class="xp-bar-wrap xp-bar-wrap--complete" id="quiz-results-xp" role="img" aria-label="Level 30 complete, 6 of 6 questions answered">
+            <div class="xp-level-num is-level-up">30</div>
+            <div class="xp-bar-track" id="quiz-results-xp-track"></div>
+          </div>
+          <div id="quiz-wrong-list" class="quiz-wrong-list" hidden></div>
+          <div class="quiz-results-actions">
+            <button id="quiz-retry-btn" class="mc-sign-btn quiz-inv-btn quiz-inv-btn--secondary" type="button">Try Again</button>
+            <button id="quiz-continue-btn" class="mc-sign-btn quiz-inv-btn" type="button">Continue to Secret Door ↓</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 7B. Secret Enchanted Password Gate -->
+    <section id="password-gate" class="winter-section" aria-label="Secret Enchanted Lock" hidden>
+      <div class="enchant-table enchant-door-card" id="enchant-door-card">
+        <div class="enchant-glyphs" aria-hidden="true">
+          <span>ᚲ</span><span>ᛚ</span><span>ᛟ</span><span>ᚹ</span><span>ᛖ</span><span>✦</span>
+        </div>
+        <button type="button" class="chest-sprite-btn" id="chest-sprite-btn" aria-label="Enchanted treasure chest"></button>
+        <p class="pixel-tag">SECRET ENCHANTED CHEST</p>
+        <h2 class="section-title">One Secret Word</h2>
+        <p class="enchant-door-sub">Enter the secret password to unlock my voice notes for you.</p>
+
+        <form id="password-form" class="enchant-password-form" autocomplete="off">
+          <label for="secret-password-input" class="sr-only">Secret password</label>
+          <input id="secret-password-input" class="enchant-password-input" type="text" placeholder="Enter the magic word..." autocomplete="off" spellcheck="false">
+          <button id="unlock-voice-btn" class="mc-sign-btn enchant-continue-btn" type="submit">Unlock My Voice Notes</button>
+        </form>
+        <p id="password-feedback" class="enchant-password-feedback" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="section-spacer" aria-hidden="true"></div>
+
+    <!-- 8. Voice Notes (Locked until password entered) -->
+    <section id="voice-notes" class="winter-section" aria-label="Voice Notes for Linnap" hidden>
+      <div class="voice-header">
+        <p class="pixel-tag">RECORDED JUST FOR YOU</p>
+        <h2 class="section-title">A Little Note From Me</h2>
+        <p class="voice-intro">Put your headphones on, press play, and listen whenever you miss me. I recorded this from my heart, just for you. ❤️</p>
+      </div>
+
+      <div id="voice-notes-list" class="voice-notes-list"></div>
+    </section>
+
+    <button id="music-mute-btn" class="music-mute-btn" type="button" aria-label="Mute background music" aria-pressed="false" title="Mute / Unmute music">
+      <svg id="music-mute-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Whole-site Multi-Depth Snowfall -->
+  <canvas id="global-snow" aria-hidden="true"></canvas>
+
+  <!-- Flying Book Transition -->
+  <div id="flying-book" aria-hidden="true"></div>
+
+  <!-- Open Book Modal (Library Letters) -->
+  <div id="book-modal" role="dialog" aria-modal="true" aria-labelledby="book-dialog-title" aria-hidden="true">
+    <div class="book-frame" id="book-frame">
+      <h2 id="book-dialog-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Letter</h2>
+      <div class="book-spread" id="book-spread">
+        <div class="book-page book-page-left">
+          <div class="book-page-header" id="page-header-left"></div>
+          <div class="book-page-body" id="page-body-left"></div>
+        </div>
+        <div class="book-page book-page-right">
+          <div class="book-page-header" id="page-header-right"></div>
+          <div class="book-page-body" id="page-body-right"></div>
+        </div>
+      </div>
+      <button class="book-close-btn" id="book-close" type="button" aria-label="Close book">X</button>
+      <button class="book-nav-btn" id="book-prev" type="button" aria-label="Previous page">&#9664;</button>
+      <button class="book-nav-btn" id="book-next" type="button" aria-label="Next page">&#9654;</button>
+    </div>
+  </div>
+
+  <!-- Minecraft Item-Frame Modal (Lectern photos + Gallery centre photo) -->
+  <div id="item-frame-modal" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+    <div class="item-frame-box" id="item-frame-box">
+      <div class="item-frame-inner" id="item-frame-inner">
+        <img id="item-frame-img" src="" alt="Memory photo" loading="lazy">
+        <button id="item-frame-close" class="item-frame-close" type="button" aria-label="Close photo">X</button>
+      </div>
+      <p id="item-frame-caption" class="item-frame-caption"></p>
+      <div class="item-frame-controls" id="item-frame-controls">
+        <button id="item-frame-prev" class="item-frame-arrow" type="button" aria-label="Previous photo">&#9664;</button>
+        <div class="item-frame-dots" id="item-frame-dots"></div>
+        <button id="item-frame-next" class="item-frame-arrow" type="button" aria-label="Next photo">&#9654;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="letters.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

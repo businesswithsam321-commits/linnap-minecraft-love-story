@@ -1,0 +1,36 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.zip
+
+# Environment variables & secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Private & personal content excluded from public GitHub repository
+love-website/audio/voice-note-new.wav
+love-website/real-photos/
+love-website/PROMPT.md
+love-website2/PROMPT.md
+love-website/COPY-THESE-IN.txt

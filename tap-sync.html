@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tap-to-Sync Lyrics Tool — Earrings</title>
+  <style>
+    :root {
+      --bg: #0b1026;
+      --card: #131a3a;
+      --border: #4a2d7f;
+      --accent: #c084fc;
+      --pink: #ffb8d6;
+      --gold: #ffd28a;
+      --cream: #fff5e9;
+      --muted: #b8c0dd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      background: radial-gradient(circle at top, #1b1236, var(--bg) 65%);
+      color: var(--cream);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap {
+      width: min(860px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--gold);
+    }
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    button, select, label.file-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      background: #2b1a52;
+      color: var(--cream);
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled), label.file-btn:hover {
+      background: #3d2473;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: #7e22ce;
+      border-color: #e9d5ff;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #9333ea;
+    }
+    button.warn {
+      background: #4b1d2e;
+      border-color: #fb7185;
+    }
+    .file-input { display: none; }
+    .scrubber-wrap {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .time {
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      font-size: 0.92rem;
+      min-width: 96px;
+      text-align: right;
+    }
+    .stage {
+      text-align: center;
+      padding: 28px 16px;
+      background: #0d081c;
+      border: 2px solid #5b3a99;
+      border-radius: 10px;
+    }
+    .progress-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .word-context {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 18px;
+      flex-wrap: wrap;
+      min-height: 74px;
+    }
+    .word-prev, .word-next {
+      font-size: 1.05rem;
+      color: rgba(255, 245, 233, 0.38);
+    }
+    .word-current {
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 700;
+      color: var(--pink);
+      text-shadow: 0 0 22px rgba(242, 167, 188, 0.75);
+    }
+    .tap-btn {
+      margin-top: 18px;
+      padding: 14px 28px;
+      font-size: 1.08rem;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: #090d1e;
+      color: #e9d5ff;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+    .status {
+      color: var(--gold);
+      font-size: 0.9rem;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>Tap-to-Sync Lyrics Tool</h1>
+      <p class="sub">Press <strong>Play</strong>, then tap <strong>Space</strong> as each word is sung. Exports directly to <code>HERO_KINETIC_WORDS</code> format for <code>script.js</code>.</p>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button id="play-btn" class="primary" type="button">▶ Play</button>
+        <button id="pause-btn" type="button">❚❚ Pause</button>
+        <button id="replay-btn" type="button">↺ Replay</button>
+        <label for="speed-select" style="font-size:0.88rem;color:var(--muted);">Speed:</label>
+        <select id="speed-select" aria-label="Playback speed">
+          <option value="0.75">0.75x (Easier)</option>
+          <option value="1" selected>1.0x (Normal)</option>
+        </select>
+        <label class="file-btn" for="audio-file">Load Other Audio</label>
+        <input id="audio-file" class="file-input" type="file" accept="audio/*">
+        <span id="audio-status" class="status">Loading song.mp3...</span>
+      </div>
+      <div class="scrubber-wrap">
+        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.05" aria-label="Seek audio">
+        <span id="time-display" class="time">0:00.0 / 0:00.0</span>
+      </div>
+      <audio id="sync-audio" preload="metadata" src="love-website/audio/song.mp3"></audio>
+    </div>
+
+    <div class="panel stage">
+      <div id="progress-label" class="progress-label">Word 1 of 0</div>
+      <div class="word-context">
+        <span id="word-prev" class="word-prev"></span>
+        <span id="word-current" class="word-current">—</span>
+        <span id="word-next" class="word-next"></span>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:16px;">
+        <button id="mark-btn" class="primary tap-btn" type="button">Mark Word (Space)</button>
+        <button id="undo-btn" type="button">⌫ Undo Last</button>
+        <button id="reset-btn" class="warn" type="button">Reset All</button>
+      </div>
+      <p class="hint">Shortcuts: <strong>Space</strong> = mark current word &bull; <strong>Backspace</strong> = undo last word &bull; <strong>P</strong> = play/pause</p>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <strong>Exported <code>HERO_KINETIC_WORDS</code> JSON</strong>
+        <button id="copy-btn" class="primary" type="button">Copy JSON</button>
+        <button id="download-btn" type="button">Download JSON</button>
+        <span id="export-status" class="status"></span>
+      </div>
+      <textarea id="json-output" readonly placeholder="Mark words above to generate HERO_KINETIC_WORDS JSON..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    const RAW_LYRICS = `
+Her love is in your head
+You lost your earrings in her bed
+You couldn't tell her that you lost 'em
+'Cause you're scared and you're not talking
+So you think of what to say
+Then save it for another day
+'Cause you just never had the heart
+Now they just drift further apart
+From you, oh
+From you, oh
+From you, oh
+From you, oh
+Her love is in your head
+You lost your earrings in her bed
+You couldn't tell her that you lost 'em
+'Cause you're scared and you're not talking
+So you think of what to say
+Then save it for another day
+'Cause you just never had the heart
+Now they just drift further apart
+From you, oh Extra, extra, read all about it
+Mac is in his feelings and he can't get out of it
+From you, oh Extra, extra, read all about it
+Mac is in his feelings and he can't get out of it
+From you, oh Extra, extra, read all about it
+Mac is in his feelings and he can't get out of it
+From you, oh Extra, extra, read all about it
+Mac is in his feelings and he can't get out of it
+From you, oh
+From you, oh
+From you, oh Extra, extra, read all about it
+Mac is in his feelings and he can't get out of it
+From you, oh Extra, extra, read all about it
+Mac is in his feelings and he can't get out of it
+Can't get out of it, can't get out of it
+Okay, well, I hope you like my mixtape
+    `.trim();
+
+    const WORDS = RAW_LYRICS.split(/\s+/).filter(Boolean);
+    const EMOTIONAL_SET = new Set(['love', 'heart', 'feelings', 'earrings', 'scared', 'apart', 'mixtape', 'hope']);
+    const SCRIPT_SET = new Set(['you', 'her', 'oh', 'remember']);
+    const POSITIONS = [
+      { x: 32, y: 36, rot: -2 },
+      { x: 60, y: 44, rot: 2 },
+      { x: 46, y: 54, rot: -1.5 },
+      { x: 54, y: 38, rot: 1.5 },
+      { x: 36, y: 52, rot: -2.5 },
+      { x: 64, y: 56, rot: 2 }
+    ];
+
+    const audio = document.getElementById('sync-audio');
+    const playBtn = document.getElementById('play-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const speedSelect = document.getElementById('speed-select');
+    const fileInput = document.getElementById('audio-file');
+    const audioStatus = document.getElementById('audio-status');
+    const seekBar = document.getElementById('seek-bar');
+    const timeDisplay = document.getElementById('time-display');
+    const progressLabel = document.getElementById('progress-label');
+    const wordPrev = document.getElementById('word-prev');
+    const wordCurrent = document.getElementById('word-current');
+    const wordNext = document.getElementById('word-next');
+    const markBtn = document.getElementById('mark-btn');
+    const undoBtn = document.getElementById('undo-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const jsonOutput = document.getElementById('json-output');
+    const exportStatus = document.getElementById('export-status');
+
+    let index = 0;
+    const stamped = [];
+
+    function fmt(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00.0';
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateStage() {
+      const total = WORDS.length;
+      if (index >= total) {
+        progressLabel.textContent = `All ${total} words marked!`;
+        wordPrev.textContent = WORDS[total - 1] || '';
+        wordCurrent.textContent = 'Done!';
+        wordNext.textContent = '';
+        markBtn.disabled = true;
+      } else {
+        progressLabel.textContent = `Word ${index + 1} of ${total}`;
+        wordPrev.textContent = index > 0 ? WORDS[index - 1] : '';
+        wordCurrent.textContent = WORDS[index];
+        wordNext.textContent = index + 1 < total ? WORDS[index + 1] : '';
+        markBtn.disabled = false;
+      }
+      undoBtn.disabled = stamped.length === 0;
+      renderExport();
+    }
+
+    function pickStyle(word, idx) {
+      const clean = word.toLowerCase().replace(/[^a-z']/g, '');
+      if (EMOTIONAL_SET.has(clean)) return 'emotional';
+      if (SCRIPT_SET.has(clean)) return 'script';
+      return idx % 4 === 1 ? 'float' : 'normal';
+    }
+
+    function buildExportData() {
+      return stamped.map((entry, idx) => {
+        const next = stamped[idx + 1];
+        const end = next ? Math.max(entry.time + 0.35, Math.min(next.time + 0.25, entry.time + 2.4)) : entry.time + 2.2;
+        const pos = POSITIONS[idx % POSITIONS.length];
+        const style = pickStyle(entry.word, idx);
+        return {
+          time: Number(entry.time.toFixed(2)),
+          end: Number(end.toFixed(2)),
+          word: entry.word,
+          style,
+          x: pos.x,
+          y: pos.y,
+          rot: pos.rot,
+          dissolve: style === 'emotional' || style === 'script'
+        };
+      });
+    }
+
+    function renderExport() {
+      if (!stamped.length) {
+        jsonOutput.value = '';
+        return;
+      }
+      jsonOutput.value = JSON.stringify(buildExportData(), null, 2);
+    }
+
+    function markWord() {
+      if (index >= WORDS.length) return;
+      stamped.push({ word: WORDS[index], time: audio.currentTime });
+      index += 1;
+      updateStage();
+    }
+
+    function undoWord() {
+      if (!stamped.length) return;
+      const last = stamped.pop();
+      index = Math.max(0, index - 1);
+      audio.currentTime = Math.max(0, last.time - 1.2);
+      updateStage();
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+      audioStatus.textContent = 'Ready: song.mp3';
+      timeDisplay.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+    });
+    audio.addEventListener('error', () => {
+      audioStatus.textContent = 'Could not auto-load song.mp3 — use "Load Other Audio"';
+    });
+    audio.addEventListener('timeupdate', () => {
+      timeDisplay.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        seekBar.value = String((audio.currentTime / audio.duration) * 100);
+      }
+    });
+
+    playBtn.addEventListener('click', () => audio.play().catch(() => {}));
+    pauseBtn.addEventListener('click', () => audio.pause());
+    replayBtn.addEventListener('click', () => {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    });
+    speedSelect.addEventListener('change', () => {
+      audio.playbackRate = Number(speedSelect.value) || 1;
+    });
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      audio.src = URL.createObjectURL(f);
+      audioStatus.textContent = `Loaded: ${f.name}`;
+    });
+    seekBar.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+      }
+    });
+
+    markBtn.addEventListener('click', markWord);
+    undoBtn.addEventListener('click', undoWord);
+    resetBtn.addEventListener('click', () => {
+      stamped.length = 0;
+      index = 0;
+      audio.pause();
+      audio.currentTime = 0;
+      exportStatus.textContent = '';
+      updateStage();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        markWord();
+      } else if (e.code === 'Backspace') {
+        e.preventDefault();
+        undoWord();
+      } else if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!jsonOutput.value) return;
+      try {
+        await navigator.clipboard.writeText(jsonOutput.value);
+        exportStatus.textContent = 'Copied to clipboard!';
+      } catch {
+        jsonOutput.select();
+        document.execCommand('copy');
+        exportStatus.textContent = 'Copied!';
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!jsonOutput.value) return;
+      const blob = new Blob([jsonOutput.value], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lyrics-timing.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    updateStage();
+  </script>
+</body>
+</html>

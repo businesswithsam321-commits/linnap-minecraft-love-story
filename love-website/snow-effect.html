@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winter Snow Effect</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+    padding: 20px;
+    background: #1a1a1a;
+    color: #eee;
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  h1 { font: 400 clamp(28px, 5vw, 44px) Georgia, serif; text-align: center; }
+  h1 span { color: #7ec8ff; }
+  .box {
+    width: min(900px, 94vw);
+    background: #303030;
+    border: 1px solid #444;
+    border-radius: 18px;
+    padding: 34px 24px 30px;
+    display: flex;
+    gap: 12px;
+  }
+  .box input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: #eee;
+    font-size: 18px;
+  }
+  .box button {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 9px;
+    background: #555;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  p { color: #999; text-align: center; }
+  canvas { position: fixed; inset: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+  <h1><span>❄</span> Happy Holidays, friend</h1>
+
+  <div class="box" id="box">
+    <input placeholder="Type something cozy...">
+    <button aria-label="Send">↑</button>
+  </div>
+
+  <p>Drag across the snow to roll a snowball &bull; let go to throw it &bull; double-click a ball to smash it</p>
+
+  <canvas id="snow"></canvas>
+
+<script>
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  const box = document.getElementById('box');
+
+  // Settings you can play with
+  const DEPTH = 24;      // normal snow thickness (px)
+  const MIN = 2;         // thin line left after scraping
+  const MAX_BALL = 65;    // biggest snowball radius
+  const FLAKES = 110;    // falling snowflakes
+  const REGROW = 0.02;   // how fast the snow comes back
+  const STEP = 4;
+  const WHITE = '#e8e8e8';
+
+  let W, H, rect, pile = [], flakes = [], balls = [], crumbs = [];
+  let start = null;
+  let held = null, pressed = false, mx = -999, my = -999, px = -999, py = -999;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function newFlake(y = -5) {
+    const r = rand(0.5, 1.8);
+    return { x: rand(0, W), y, r, speed: 0.25 + r * 0.3, phase: rand(0, 6.28) };
+  }
+
+  // gentle waves, so the snow has a soft natural shape
+  const full = i => DEPTH + Math.sin(i * 0.11) * 2.5 + Math.sin(i * 0.047 + 2) * 2;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = innerWidth;
+    H = innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rect = box.getBoundingClientRect();
+    pile = Array.from({ length: Math.floor(rect.width / STEP) + 1 }, (_, i) => full(i));
+    flakes = Array.from({ length: FLAKES }, () => newFlake(rand(0, H)));
+    balls = [];
+    held = null;
+  }
+
+  const colAt = x => Math.round((x - rect.left) / STEP);
+  const onBox = i => i >= 0 && i < pile.length;
+  const base = () => rect.top + 5;                 // where the snow sits
+  const surface = i => base() - pile[i];
+
+  // remove snow around x and return how much was taken
+  function scoop(x, half, strength) {
+    let taken = 0;
+    for (let i = colAt(x - half); i <= colAt(x + half); i++) {
+      if (!onBox(i)) continue;
+      const t = Math.max(0, pile[i] - MIN) * strength;
+      pile[i] -= t;
+      taken += t * STEP;
+    }
+    return taken;
+  }
+
+  // put snow back as a smooth mound
+  function dump(x, area) {
+    const c = colAt(x), n = 14;
+    for (let k = -n; k <= n; k++) {
+      if (onBox(c + k)) {
+        const w = (1 + Math.cos(Math.PI * k / n)) / 2;
+        pile[c + k] = Math.min(DEPTH * 2, pile[c + k] + area * w / (n * STEP));
+      }
+    }
+  }
+
+  // ball area grows by the snow it collects
+  function grow(b, area) {
+    b.r = Math.min(MAX_BALL, Math.sqrt(b.r * b.r + area * 0.9 / Math.PI));
+  }
+
+  function spray(x, y, count, vx) {
+    for (let i = 0; i < count && crumbs.length < 150; i++) {
+      crumbs.push({ x: x + rand(-8, 8), y, vx: vx * 0.15 + rand(-1.5, 1.5),
+                    vy: rand(-3, -0.5), r: rand(1.2, 3.5) });
+    }
+  }
+
+  // break a ball into flying chunks and powder
+  function smash(b) {
+    const n = balls.indexOf(b);
+    if (n < 0) return;
+    balls.splice(n, 1);
+    if (held === b) held = null;
+    const count = Math.round(20 + b.r);
+    for (let i = 0; i < count; i++) {
+      const a = rand(0, Math.PI * 2), v = rand(1, 7);
+      crumbs.push({ x: b.x + Math.cos(a) * b.r * 0.6, y: b.y + Math.sin(a) * b.r * 0.6,
+                    vx: Math.cos(a) * v + b.vx * 0.2, vy: Math.sin(a) * v - 2,
+                    r: i < 8 ? rand(b.r * 0.12, b.r * 0.28) : rand(1, 3.5), life: rand(50, 90) });
+    }
+    // some of the snow lands back on the box
+    if (onBox(colAt(b.x)) && b.y < base() + 20) dump(b.x, b.r * b.r);
+  }
+
+  addEventListener('dblclick', e => {
+    const b = ballAt(e.clientX, e.clientY);
+    if (b) smash(b);
+  });
+
+  function makeBall(x, y, r) {
+    // random bumps make each ball a bit uneven, like packed snow
+    const shape = Array.from({ length: 12 }, () => rand(0.95, 1.05));
+    const b = { x, y, r, shape, vx: 0, vy: 0, angle: 0 };
+    balls.push(b);
+    if (balls.length > 8) balls.shift();
+    return b;
+  }
+
+  const ballAt = (x, y) => [...balls].reverse().find(b => Math.hypot(b.x - x, b.y - y) < b.r + 8);
+
+  addEventListener('pointerdown', e => {
+    if (e.target.closest('input, button')) return;
+    mx = px = e.clientX;
+    my = py = e.clientY;
+    pressed = true;
+    held = ballAt(mx, my);
+    start = { x: mx, y: my };
+  });
+
+  addEventListener('pointermove', e => {
+    const lx = mx, ly = my;
+    mx = e.clientX;
+    my = e.clientY;
+    document.body.style.cursor = held ? 'grabbing' : ballAt(mx, my) ? 'grab' : 'default';
+    if (!pressed || held || Math.hypot(mx - start.x, my - start.y) < 10) return;
+    const i = colAt(mx);
+    if (onBox(i) && pile[i] > MIN + 3 && my > surface(i) - 30 && my < base() + 30) {
+      held = makeBall(mx, surface(i) - 6, 6);   // starts tiny, grows by rolling
+    }
+  });
+
+  function release() { held = null; pressed = false; }
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+
+  function updateBalls() {
+    for (let n = balls.length - 1; n >= 0; n--) {
+      const b = balls[n];
+      const oldY = b.y, oldX = b.x;
+
+      if (b === held) {
+        b.vx = b.vx * 0.5 + (mx - px) * 0.5;
+        b.vy = b.vy * 0.5 + (my - py) * 0.5;
+        b.x = mx;
+        const i = colAt(mx);
+        // near the snow the ball stays on top and rolls; lift higher to pick it up
+        const ground = onBox(i) ? surface(i) - b.r : null;
+        b.y = ground !== null && my > ground - 30 && my < base() + 60 ? ground : my;
+      } else {
+        b.vy += 0.45;
+        b.x += b.vx;
+        b.y += b.vy;
+      }
+
+      const i = colAt(b.x);
+      // only land on the box if the ball came from above
+      if (onBox(i) && b.y + b.r >= surface(i) - 1 && oldY + b.r <= base() + 8) {
+        if (b !== held && b.vy > 13) {          // hard landing: it breaks
+          smash(b);
+          continue;
+        }
+        if (b !== held) {
+          b.y = surface(i) - b.r;
+          b.vy = b.vy > 3 ? -b.vy * 0.2 : 0;
+          const l = Math.max(0, i - 5), r = Math.min(pile.length - 1, i + 5);
+          b.vx = (b.vx + (pile[l] - pile[r]) * 0.003) * 0.985;
+        }
+        const moved = Math.abs(b.x - oldX);
+        if (moved > 0.2) {
+          grow(b, scoop(b.x, Math.max(12, b.r * 0.7), Math.min(0.8, moved / 8)));
+        }
+      }
+
+      b.angle += (b.x - oldX) / b.r;
+      // hitting the floor or the sides of the screen breaks it too
+      if (b !== held && (b.y + b.r > H || b.x - b.r < 0 || b.x + b.r > W)) smash(b);
+    }
+
+    for (let i = 0; i < balls.length; i++) {
+      for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], c = balls[j];
+        const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+        const o = (a.r + c.r - d) / 2;
+        if (o <= 0) continue;
+        a.x -= dx / d * o; a.y -= dy / d * o;
+        c.x += dx / d * o; c.y += dy / d * o;
+        const t = a.vx; a.vx = c.vx * 0.8; c.vx = t * 0.8;
+      }
+    }
+    px = mx;
+    py = my;
+  }
+
+  function drawPile() {
+    const n = pile.length, R = 18;   // same radius as the box corners
+    const top = [], bottom = [];
+    for (let i = 0; i < n; i++) {
+      const x = i === n - 1 ? rect.right : rect.left + i * STEP;
+      const d = Math.min(x - rect.left, rect.right - x);
+      const curve = d < R ? R - Math.sqrt(R * R - (R - d) * (R - d)) : 0;
+      const taper = Math.min(1, Math.sqrt(d / 30));
+      const drip = Math.min(1, pile[i] / DEPTH) * (3 + Math.sin(i * 0.13) * 2);
+      top.push([x, rect.top + curve * 0.8 - Math.max(1, (pile[i] - 5) * taper)]);
+      bottom.push([x, rect.top + curve + 2 + drip * taper]);
+    }
+    const pts = top.concat(bottom.reverse());
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    ctx.fillStyle = WHITE;
+    ctx.beginPath();
+    ctx.moveTo(...mid(pts[pts.length - 1], pts[0]));
+    pts.forEach((p, i) => ctx.quadraticCurveTo(...p, ...mid(p, pts[(i + 1) % pts.length])));
+    ctx.fill();
+  }
+
+  function drawBalls() {
+    ctx.fillStyle = WHITE;
+    for (const b of balls) {
+      const pts = b.shape.map((s, i) => {
+        const a = b.angle + i / b.shape.length * Math.PI * 2;
+        return [b.x + Math.cos(a) * b.r * s, b.y + Math.sin(a) * b.r * s];
+      });
+      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      ctx.beginPath();
+      ctx.moveTo(...mid(pts[pts.length - 1], pts[0]));
+      pts.forEach((p, i) => ctx.quadraticCurveTo(...p, ...mid(p, pts[(i + 1) % pts.length])));
+      ctx.fill();
+      // soft packed-snow marks, so you can see it turning
+      ctx.fillStyle = 'rgba(140,155,175,0.22)';
+      for (const [a, d, r] of [[0, 0.55, 0.17], [2.3, 0.5, 0.12], [4.1, 0.65, 0.09]]) {
+        dot(b.x + Math.cos(a + b.angle) * d * b.r, b.y + Math.sin(a + b.angle) * d * b.r, r * b.r);
+      }
+      ctx.fillStyle = WHITE;
+    }
+  }
+
+  function dot(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function animate(t) {
+    ctx.clearRect(0, 0, W, H);
+
+    rect = box.getBoundingClientRect();   // stay lined up with the box
+
+    // smooth out sharp bits so the snow never looks messy
+    for (let i = 1; i < pile.length - 1; i++) {
+      pile[i] += ((pile[i - 1] + pile[i + 1]) / 2 - pile[i]) * 0.15;
+    }
+
+    // snow slowly builds back, evenly
+    pile.forEach((h, i) => { if (h < full(i)) pile[i] = h + REGROW * (0.5 + Math.random()); });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    flakes.forEach((f, n) => {
+      f.y += f.speed;
+      f.x += Math.sin(t / 1400 + f.phase) * 0.25;
+      const i = colAt(f.x);
+      const landed = onBox(i) && f.y >= surface(i) && f.y - f.speed < surface(i);
+      if (landed && pile[i] < DEPTH * 1.5) pile[i] += f.r * 0.15;
+      if (landed || f.y > H) flakes[n] = newFlake();
+      else dot(f.x, f.y, f.r);
+    });
+
+    updateBalls();
+    drawPile();
+    drawBalls();
+
+    crumbs = crumbs.filter(c => {
+      c.vy += 0.25;
+      c.x += c.vx;
+      c.y += c.vy;
+      if (c.life !== undefined) {
+        c.life = Math.max(0, Math.floor(c.life) - 1);
+        ctx.globalAlpha = Math.max(0, Math.min(1, c.life / 30));
+      }
+      dot(c.x, c.y, c.r);
+      ctx.globalAlpha = 1;
+      return c.life !== 0 && c.y < H && !(c.vy > 0 && onBox(colAt(c.x)) && c.y > base() && c.y < base() + 8);
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(animate);
+</script>
+</body>
+</html>
