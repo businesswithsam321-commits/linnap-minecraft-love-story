@@ -4445,16 +4445,20 @@ void main(){
     // =========================================================
     // 6B. US, OUTSIDE THE BLOCKS (Editable Real-Photos Polaroid Stack)
     // =========================================================
+    const PRIVATE_MEDIA_BASE = window.location.hostname.endsWith('github.io')
+      ? 'https://linnap-minecraft-love-story.vercel.app/'
+      : '';
+
     const REAL_PHOTOS = [
-      { src: 'love-website/real-photos/photo-1.jpg', caption: 'That fit though' },
-      { src: 'love-website/real-photos/photo-2.jpg', caption: 'This smile though' },
-      { src: 'love-website/real-photos/photo-3.jpg', caption: 'Us ❤️' },
-      { src: 'love-website/real-photos/photo-4.jpg', caption: "I'd replay this day" },
-      { src: 'love-website/real-photos/photo-5.jpg', caption: 'My player two' },
-      { src: 'love-website/real-photos/photo-6.jpg', caption: 'That fit though' },
-      { src: 'love-website/real-photos/photo-7.jpg', caption: 'This smile though' },
-      { src: 'love-website/real-photos/photo-8.jpg', caption: 'Us ❤️' },
-      { src: 'love-website/real-photos/photo-9.jpg', caption: "I'd replay this day" }
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-1.jpg', caption: 'That fit though' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-2.jpg', caption: 'This smile though' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-3.jpg', caption: 'Us ❤️' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-4.jpg', caption: "I'd replay this day" },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-5.jpg', caption: 'My player two' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-6.jpg', caption: 'That fit though' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-7.jpg', caption: 'This smile though' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-8.jpg', caption: 'Us ❤️' },
+      { src: PRIVATE_MEDIA_BASE + 'love-website/real-photos/photo-9.jpg', caption: "I'd replay this day" }
     ];
 
     const polaroidStack = document.getElementById('polaroid-stack');
@@ -4974,7 +4978,7 @@ void main(){
       {
         title: 'Voice Note #1 — Hey Linnap ❤️',
         subtitle: 'From Saami · Recorded just for you',
-        src: 'love-website/audio/voice-note-new.wav'
+        src: PRIVATE_MEDIA_BASE + 'love-website/audio/voice-note-new.wav'
       }
     ];
 
