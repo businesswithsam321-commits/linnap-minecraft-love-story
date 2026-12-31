@@ -3688,6 +3688,7 @@
       fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function spawnBookSpark(hotspot, isBurst = false) {
+      if (!hotspot || !hotspot.style.left || !hotspot.style.top) return;
       const xPct = parseFloat(hotspot.style.left) / 100, yPct = parseFloat(hotspot.style.top) / 100;
       const opened = hotspot.classList.contains('is-opened');
       const colors = opened ? ['#ffd54a', '#ffea8a', '#f59e0b'] : ['#d86cff', '#f0abfc', '#a855f7'];
@@ -3732,6 +3733,21 @@
     requestAnimationFrame(animateFx);
 
     const isPhoneView = () => window.innerWidth <= 768;
+    function appendFormattedParagraph(container, text, withMargin) {
+      const p = document.createElement('p');
+      if (withMargin) p.style.margin = '0 0 12px';
+      const parts = text.split(/(\*\*[^*]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2, -2);
+          p.appendChild(strong);
+        } else if (part) {
+          p.appendChild(document.createTextNode(part));
+        }
+      }
+      container.appendChild(p);
+    }
     function paginateLetter(letter) {
       const sampleBody = pageBodyLeft, style = getComputedStyle(sampleBody);
       const width = sampleBody.clientWidth || 320, maxHeight = sampleBody.clientHeight || 360;
@@ -3743,7 +3759,7 @@
       function fits(candidateParas, withTitle) {
         measurer.innerHTML = '';
         if (withTitle) { const h = document.createElement('div'); h.className = 'book-letter-title'; h.textContent = letter.title; measurer.appendChild(h); }
-        for (const text of candidateParas) { const p = document.createElement('p'); p.style.margin = '0 0 12px'; p.textContent = text; measurer.appendChild(p); }
+        for (const text of candidateParas) appendFormattedParagraph(measurer, text, true);
         if (measurer.lastElementChild) measurer.lastElementChild.style.marginBottom = '0';
         return measurer.scrollHeight <= maxHeight;
       }
@@ -3769,7 +3785,7 @@
       if (!pageData) { headerEl.textContent = ''; bodyEl.innerHTML = ''; return; }
       headerEl.textContent = `Page ${pageNum} of ${totalPages}`; bodyEl.innerHTML = '';
       if (pageData.title) { const t = document.createElement('div'); t.className = 'book-letter-title'; t.textContent = pageData.title; bodyEl.appendChild(t); }
-      for (const text of pageData.paragraphs) { const p = document.createElement('p'); p.textContent = text; bodyEl.appendChild(p); }
+      for (const text of pageData.paragraphs) appendFormattedParagraph(bodyEl, text, false);
     }
     function renderSpread() {
       const total = currentPages.length;
@@ -3798,6 +3814,7 @@
       const letter = (window.LETTERS || []).find(l => l.id === letterId);
       if (!letter) return;
       activeBookId = letterId; activeHotspot = hotspot; spawnBookSpark(hotspot, true);
+      bookFrame.classList.toggle('book-frame--newyear', letterId === 7);
       const startRect = hotspot.getBoundingClientRect();
       bookModal.classList.add('is-open'); bookModal.setAttribute('aria-hidden', 'false');
       currentPages = paginateLetter(letter); currentPageIndex = 0; renderSpread();
@@ -3813,6 +3830,7 @@
     function finalizeBookClose() {
       if (activeHotspot) { activeHotspot.classList.add('is-opened'); openedBooks.add(activeBookId); activeHotspot.focus(); }
       activeBookId = null; activeHotspot = null; isAnimatingBook = false;
+      bookFrame.classList.remove('book-frame--newyear');
       if (openedBooks.size === 6 && !allReadCelebrated) { allReadCelebrated = true; spawnCharacterHeart(true); }
     }
     function closeBook() {
@@ -3829,6 +3847,8 @@
       setTimeout(() => { flyingBook.style.display = 'none'; bookFrame.style.visibility = 'visible'; finalizeBookClose(); }, 780);
     }
     hotspots.forEach(btn => btn.addEventListener('click', () => openBook(Number(btn.dataset.letter), btn)));
+    const nyLetterBtn = document.getElementById('newyear-letter-btn');
+    if (nyLetterBtn) nyLetterBtn.addEventListener('click', () => openBook(7, nyLetterBtn));
     btnClose.addEventListener('click', closeBook);
     btnPrev.addEventListener('click', () => turnPage(-1));
     btnNext.addEventListener('click', () => turnPage(1));

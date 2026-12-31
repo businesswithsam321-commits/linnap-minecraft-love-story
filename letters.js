@@ -111,5 +111,32 @@ If I had to find you in a thousand different Minecraft worlds, I'd still look fo
 Happy anniversary, my favourite teammate.
 
 I love you, Linnap. ❤️`
+  },
+  {
+    id: 7,
+    title: "End of 2026, Forever Us ❤️",
+    body: `**Hey Lin, ❤️**
+
+As 2026 comes to an end, I just want to tell you something.
+
+I explored a lot of things this year, but one of the best things I found was you.
+
+I never expected to meet someone like you. We shared so many little moments, random jokes, silly conversations and memories that might look ordinary to other people, but mean so much to me.
+
+You're not just my girlfriend, Lin. You're genuinely one of the best people I've met this year. I'm really happy that our paths crossed.
+
+I know I'm not perfect. I make mistakes, sometimes I don't understand things properly, and sometimes I might say or do things I shouldn't. I can't promise that I'll never make mistakes again, but I can promise that I'll keep trying to understand you better, learn from them and become a better person.
+
+I don't want us to be just a beautiful memory from 2026. I want us to create even more memories together in the coming years. More jokes, more random conversations, more adventures and more little moments that belong only to us.
+
+This year is coming to an end, but I hope what we have doesn't end with it.
+
+2026 will always be special to me because it brought you into my life. And even when the calendar changes, I won't stop being grateful that I met you.
+
+Thank you for being you, Lin.
+
+**I love you, and I'm looking forward to exploring another year with you. ❤️**
+
+Forever your Saami.`
   }
 ];

@@ -528,6 +528,120 @@ html.in-flow, body.in-flow {
 #library-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .library-hint { margin-top: 18px; }
 
+/* New Year 2026 Keepsake Letter Button */
+.newyear-letter-wrap {
+  margin-top: 22px;
+  width: min(90vw, 620px);
+  display: flex;
+  justify-content: center;
+}
+.newyear-letter-btn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border: 4px solid #4a2a16;
+  background: linear-gradient(180deg, #6d3f24 0%, #522d18 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 178, 0.28),
+    inset 0 -3px 0 rgba(28, 12, 5, 0.55),
+    0 10px 26px rgba(0, 0, 0, 0.38),
+    0 0 22px rgba(244, 114, 182, 0.24);
+  color: #fbf0dc;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+.newyear-letter-btn:hover,
+.newyear-letter-btn:focus-visible {
+  transform: translateY(-3px);
+  border-color: #f6c978;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 188, 0.4),
+    inset 0 -3px 0 rgba(28, 12, 5, 0.55),
+    0 14px 32px rgba(0, 0, 0, 0.46),
+    0 0 28px rgba(244, 114, 182, 0.42);
+  outline: none;
+}
+.newyear-letter-btn.is-opened {
+  border-color: #eab308;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 188, 0.38),
+    inset 0 -3px 0 rgba(28, 12, 5, 0.55),
+    0 10px 26px rgba(0, 0, 0, 0.38),
+    0 0 24px rgba(250, 204, 21, 0.32);
+}
+.newyear-letter-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 214, 232, 0.16) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: newyearShimmer 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes newyearShimmer {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.newyear-letter-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 1.75rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.55));
+}
+.newyear-letter-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.newyear-letter-tag {
+  font-family: var(--pixel-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #f9a8d4;
+}
+.newyear-letter-title {
+  font-family: var(--serif-font);
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-weight: 700;
+  color: #fbf0dc;
+  line-height: 1.25;
+}
+.newyear-letter-cta {
+  position: relative;
+  z-index: 1;
+  font-family: var(--pixel-font);
+  font-size: 0.85rem;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+.book-frame.book-frame--newyear {
+  border-color: #78350f;
+  box-shadow:
+    inset 0 4px 0 #b47449,
+    inset 4px 0 0 #9a5d36,
+    inset -4px 0 0 #53301b,
+    inset 0 -5px 0 #452614,
+    0 24px 60px rgba(0, 0, 0, 0.58),
+    0 0 36px rgba(244, 114, 182, 0.28);
+}
+@media (max-width: 520px) {
+  .newyear-letter-btn { padding: 12px 14px; gap: 10px; }
+  .newyear-letter-cta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newyear-letter-glow { animation: none; display: none; }
+}
+
 .book-hotspot {
   position: absolute; transform: translate(-50%, -50%);
   width: max(44px, 4.4%); height: max(44px, 7.6%);
